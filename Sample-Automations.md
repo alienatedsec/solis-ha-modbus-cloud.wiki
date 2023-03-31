@@ -1,6 +1,6 @@
 ## Inverter Status Changes
 
-The below is useful if there is no cloud connectivity and you want to be informed about all alarms raised by the inverter.
+The below is useful if there is no Solis Cloud connectivity and you want to be informed about all alarms raised by the inverter.
 
 ```
 alias: Inverter Status
