@@ -1,6 +1,6 @@
 ## Inverter Status Changes
 
-The below is useful if there is no Solis Cloud connectivity and you want to be informed about all alarms raised by the inverter. Thanks to @kyuzumaki for the idea around the app notifications.
+The below is useful if there is no Solis Cloud connectivity and you want to be informed about all alarms raised by the inverter. Thanks to [@kyuzumaki](https://github.com/wills106/homeassistant-solax-modbus/discussions/365#discussioncomment-5554913) for the idea around the app notifications.
 
 ```
 alias: Inverter Status
@@ -23,7 +23,7 @@ action:
   - service: notify.persistent_notification
     data:
       message: "{{states('sensor.solislan_inverter_status')}}"
-      title: Inverter Status Change
+      title: Inverter Status Changed
 mode: single
 
 ```
