@@ -338,12 +338,12 @@ entities:
   - entity: sensor.time
     name: Current Time
   - entity: input_datetime.octopus_saving_session_start
-    name: Start Automation At
   - entity: input_datetime.octopus_saving_session_stop
   - entity: automation.battery_charge_automation
   - entity: input_datetime.battery_charging_start
   - entity: input_datetime.battery_charging_stop
 ```
+![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/1ac70d59-c34c-4fd3-a7d6-cf8d02c01213)
 
-![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/471552a5-aa2c-4222-8bb4-f4a626e931de)
+
 
