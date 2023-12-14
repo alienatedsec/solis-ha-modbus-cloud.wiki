@@ -33,9 +33,7 @@ The inverter settings are switched to `Backup/Reserve` when charging and `Timed 
 
 ![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/f76b9b2f-1899-4dee-96d3-7aa363aeddd1)
 
-![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/93b54343-f4f6-44df-b600-9716fb96b98e)
-
-* Automations
+* Automations'
 
 `Battery Charge Automation` - it turns `input_boolean.battery_charge` ON at specific time defined in `input_datetime.battery_charging_start`
 
@@ -151,6 +149,12 @@ mode: single
 ```
 
 ### Items needed for `DISCHARGING`:
+
+- Helpers
+
+![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/93b54343-f4f6-44df-b600-9716fb96b98e)
+
+- Automations' 
 
 `Octopus Saving Session` - it turns `input_boolean.battery_discharge` ON at specific time defined in `input_datetime.octopus_saving_session_start`
 
@@ -319,3 +323,24 @@ action:
       entity_id: input_boolean.battery_discharge
 mode: single
 ```
+
+### `Dashboard`:
+
+```
+title: Octopus Saving Session Time
+type: entities
+show_header_toggle: false
+entities:
+  - entity: automation.octopus_saving_session
+  - entity: sensor.time
+    name: Current Time
+  - entity: input_datetime.octopus_saving_session_start
+    name: Start Automation At
+  - entity: input_datetime.octopus_saving_session_stop
+  - entity: automation.battery_charge_automation
+  - entity: input_datetime.battery_charging_start
+  - entity: input_datetime.battery_charging_stop
+```
+
+![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/471552a5-aa2c-4222-8bb4-f4a626e931de)
+
