@@ -2,7 +2,7 @@
 
 The below example will create a simple dashboard to charge your battery between set hours and discharge whenever the `Octopus Saving Session` starts.
 
-- Add the following time sensors onto your `configuration.yaml`
+* Add the following time sensors onto your `configuration.yaml`.
 ```
 input_datetime:
   octopus_saving_session_start:
@@ -27,7 +27,7 @@ Reboot your Home Assistant
 
 The inverter settings are switched to `Backup/Reserve` when charging and `Timed Charge/Discharge` when discharging. It uses several helpers, and a few automations to function independently.
 
-### - Let's focus on items needed for `CHARGING` and `DISCHARGING`:
+### Items needed for `CHARGING`:
 
 - Helpers
 
@@ -35,7 +35,7 @@ The inverter settings are switched to `Backup/Reserve` when charging and `Timed 
 
 ![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/93b54343-f4f6-44df-b600-9716fb96b98e)
 
-- Automations
+* Automations
 
 `Battery Charge Automation` - it turns `input_boolean.battery_charge` ON at specific time defined in `input_datetime.battery_charging_start`
 
@@ -150,5 +150,172 @@ action:
 mode: single
 ```
 
-TBC
+### Items needed for `DISCHARGING`:
 
+`Octopus Saving Session` - it turns `input_boolean.battery_discharge` ON at specific time defined in `input_datetime.octopus_saving_session_start`
+
+```
+alias: Octopus Saving Session
+description: ""
+trigger:
+  - platform: template
+    value_template: >-
+      {{ states('sensor.time') ==
+      (states.input_datetime.octopus_saving_session_start.attributes.timestamp |
+      int | timestamp_custom('%H:%M', False)) }}
+action:
+  - service: input_boolean.turn_on
+    data: {}
+    target:
+      entity_id: input_boolean.battery_discharge
+```
+
+`Discharge Automation ON` - it sets the inverter's mode to `Timed Charge/Discharge` - 15:59 (Start) - 18:59 (Stop) - `solislan` is my inverter's sensor entity id (name) in the SolaX integration.
+
+```
+alias: Discharge Automation ON
+description: >-
+  Sets the Battery to Discharge to the grid between 15:59 and 18:59
+trigger:
+  - platform: state
+    entity_id:
+      - input_boolean.battery_discharge
+    from: "off"
+    to: "on"
+condition: []
+action:
+  - parallel:
+      - service: number.set_value
+        data:
+          value: "15"
+        target:
+          entity_id: number.solislan_timed_discharge_start_hours
+      - service: number.set_value
+        data:
+          value: "59"
+        target:
+          entity_id: number.solislan_timed_discharge_start_minutes
+      - service: number.set_value
+        data:
+          value: "18"
+        target:
+          entity_id: number.solislan_timed_discharge_end_hours
+      - service: number.set_value
+        data:
+          value: "59"
+        target:
+          entity_id: number.solislan_timed_discharge_end_minutes
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 0
+  - service: button.press
+    data: {}
+    target:
+      entity_id:
+        - button.solislan_update_charge_discharge_times
+  - if:
+      - condition: device
+        device_id: [your inverter device id]
+        domain: select
+        entity_id: [your inverter entity id]
+        type: selected_option
+        option: Timed Charge/Discharge
+    then: []
+    else:
+      - device_id: [your inverter device id]
+        domain: select
+        entity_id: [your inverter entity id]
+        type: select_option
+        option: Timed Charge/Discharge
+mode: single
+```
+
+`Discharge Automation OFF` - It sets `Timed Charge/Discharge` to 15:59 (Start) - 15:59 (Stop) and turns OFF the `Octopus Saving Session` automation.
+
+```
+alias: Discharge Automation OFF
+description: >-
+  Sets the Battery to Not Discharge to the grid.  Both Solax discharge values
+  set to 15:59
+trigger:
+  - platform: state
+    entity_id:
+      - input_boolean.battery_discharge
+    from: "on"
+    to: "off"
+condition: []
+action:
+  - parallel:
+      - service: number.set_value
+        data:
+          value: "15"
+        target:
+          entity_id: number.solislan_timed_discharge_start_hours
+      - service: number.set_value
+        data:
+          value: "59"
+        target:
+          entity_id: number.solislan_timed_discharge_start_minutes
+      - service: number.set_value
+        data:
+          value: "15"
+        target:
+          entity_id: number.solislan_timed_discharge_end_hours
+      - service: number.set_value
+        data:
+          value: "59"
+        target:
+          entity_id: number.solislan_timed_discharge_end_minutes
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 0
+  - service: button.press
+    data: {}
+    target:
+      entity_id:
+        - button.solislan_update_charge_discharge_times
+  - if:
+      - condition: state
+        entity_id: automation.octopus_saving_session
+        state: "on"
+    then:
+      - service: automation.turn_off
+        data:
+          stop_actions: false
+        target:
+          entity_id: automation.octopus_saving_session
+mode: single
+```
+
+`Battery Discharge Cut Off` - Stops battery discharge when the battery hits 30% or at the time defined in `input_datetime.octopus_saving_session_stop`.
+
+```
+alias: Battery Discharge Cut Off
+description: >-
+  Stops battery discharging if the remaining SoC drops to 30% or at a specific time, whichever comes first, and if the battery discharging is enabled
+trigger:
+  - platform: state
+    entity_id:
+      - sensor.solislan_battery_soc
+    from: "31"
+    to: "30"
+  - platform: template
+    value_template: >-
+      {{ states('sensor.time') ==
+      (states.input_datetime.octopus_saving_session_stop.attributes.timestamp |
+      int | timestamp_custom('%H:%M', False)) }}
+condition:
+  - condition: state
+    entity_id: input_boolean.battery_discharge
+    state: "on"
+action:
+  - service: input_boolean.turn_off
+    data: {}
+    target:
+      entity_id: input_boolean.battery_discharge
+mode: single
+```
