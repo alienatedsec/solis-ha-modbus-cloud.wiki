@@ -1,6 +1,9 @@
-## A Simple Octopus Saving Session Dashboard - I may create a separate HA integration if popular
+## A Simple Octopus Saving Session Dashboard
+
+I may create a separate HA integration if popular.
 
 The below example will create a simple dashboard to charge your battery between set hours and discharge whenever the `Octopus Saving Session` starts.
+It's worth highlighting that when you export, you need to disable your iBoost and Eddi devices. The below automation does not account for that.
 
 * Add the following time sensors onto your `configuration.yaml`.
 ```
@@ -39,7 +42,7 @@ The inverter settings are switched to `Backup/Reserve` when charging and `Timed 
 
 ```
 alias: Battery Charge Automation
-description: ""
+description: "
 trigger:
   - platform: template
     value_template: >-
