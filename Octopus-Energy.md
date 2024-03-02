@@ -32,7 +32,7 @@ The inverter settings are switched to `Backup/Reserve` when charging and `Timed 
 
 ### Items needed for `CHARGING`:
 
-- Helpers
+- Create Toggle Helpers
 
 ![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/f76b9b2f-1899-4dee-96d3-7aa363aeddd1)
 
@@ -153,7 +153,7 @@ mode: single
 
 ### Items needed for `DISCHARGING`:
 
-- Helpers
+- Create Toggle Helpers
 
 ![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/93b54343-f4f6-44df-b600-9716fb96b98e)
 
