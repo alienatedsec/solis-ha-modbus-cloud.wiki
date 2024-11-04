@@ -291,9 +291,82 @@ actions:
     alias: Ensure the inverter has right settings
 mode: single
 ```
-
+`Discharge Automation OFF` - Removes discharge schedule
+```
+alias: Discharge Automation OFF
+description: >-
+  Sets the Battery to Not Discharge to the grid.  Both Solax discharge values
+  set to 15:59
+triggers:
+  - entity_id:
+      - input_boolean.battery_discharge
+    to: "off"
+    trigger: state
+conditions: []
+actions:
+  - parallel:
+      - data:
+          value: "15"
+        target:
+          entity_id: number.solislan_timed_discharge_start_hours
+        action: number.set_value
+      - data:
+          value: "59"
+        target:
+          entity_id: number.solislan_timed_discharge_start_minutes
+        action: number.set_value
+      - data:
+          value: "15"
+        target:
+          entity_id: number.solislan_timed_discharge_end_hours
+        action: number.set_value
+      - data:
+          value: "59"
+        target:
+          entity_id: number.solislan_timed_discharge_end_minutes
+        action: number.set_value
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 2
+      milliseconds: 0
+  - data: {}
+    target:
+      entity_id:
+        - button.solislan_update_charge_discharge_times
+    action: button.press
+  - device_id: [your inverter device id]
+    domain: select
+    entity_id: [your inverter entity id]
+    type: select_option
+    option: Stopped
+    enabled: true
+    alias: Stop Eddi Boosting
+  - device_id: [your eddi device id]
+    domain: select
+    entity_id: [your eddi entity id]
+    type: select_option
+    option: Eco+
+    alias: Change Zappi to Eco+
+  - if:
+      - condition: state
+        entity_id: automation.octopus_saving_session
+        state: "on"
+    then:
+      - data:
+          stop_actions: false
+        target:
+          entity_id: automation.octopus_saving_session
+        action: automation.turn_off
+    alias: Turn Off Octopus Saving Session
+  - device_id: [your mobile device id]
+    domain: mobile_app
+    type: notify
+    message: Inverter Discharging Stopped
+    title: Inverter Discharging Stopped
+mode: single
+```
 ### `Dashboard`:
-
 ```
 title: Octopus Saving Session Time
 type: entities
