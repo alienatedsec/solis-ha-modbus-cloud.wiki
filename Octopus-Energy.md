@@ -291,7 +291,27 @@ actions:
     alias: Ensure the inverter has right settings
 mode: single
 ```
-![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/1ac70d59-c34c-4fd3-a7d6-cf8d02c01213)
+
+### `Dashboard`:
+
+```
+title: Octopus Saving Session Time
+type: entities
+show_header_toggle: false
+entities:
+  - entity: automation.octopus_saving_session
+  - entity: sensor.time
+    name: Current Time
+  - entity: input_datetime.octopus_saving_session_start
+  - entity: input_datetime.octopus_saving_session_stop
+  - entity: automation.battery_charge_automation
+  - entity: input_datetime.battery_charging_start
+  - entity: input_datetime.battery_charging_stop
+  - entity: automation.eddi_boost_automation
+  - entity: automation.zappi_boost_automation
+```
+![image](https://github.com/user-attachments/assets/64ccd24b-7823-4ba3-a167-da688f4f5175)
+
 
 
 
