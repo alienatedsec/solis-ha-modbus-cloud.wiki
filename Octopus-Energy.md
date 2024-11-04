@@ -177,171 +177,119 @@ action:
       entity_id: input_boolean.battery_discharge
 ```
 
-`Discharge Automation ON` - it sets the inverter's mode to `Timed Charge/Discharge` - 15:59 (Start) - 18:59 (Stop) - `solislan` is my inverter's sensor entity id (name) in the SolaX integration.
+`Discharge Automation ON` - it sets the inverter's mode to `Timed Charge/Discharge` - Times Specified By the Octopus Saving Session Start/Stop - It also disables Eddi and Zappi - `solislan` is my inverter's sensor entity id (name) in the SolaX integration.
 
 ```
 alias: Discharge Automation ON
 description: >-
-  Sets the Battery to Discharge to the grid between 15:59 and 18:59
-trigger:
-  - platform: state
-    entity_id:
+  Sets the Battery to Discharge to the grid at full power at times specified in
+  Octopus Saving Session Stop
+triggers:
+  - entity_id:
       - input_boolean.battery_discharge
-    from: "off"
     to: "on"
-condition: []
-action:
-  - parallel:
-      - service: number.set_value
-        data:
-          value: "15"
-        target:
-          entity_id: number.solislan_timed_discharge_start_hours
-      - service: number.set_value
-        data:
-          value: "59"
-        target:
-          entity_id: number.solislan_timed_discharge_start_minutes
-      - service: number.set_value
-        data:
-          value: "18"
-        target:
-          entity_id: number.solislan_timed_discharge_end_hours
-      - service: number.set_value
-        data:
-          value: "59"
-        target:
-          entity_id: number.solislan_timed_discharge_end_minutes
-  - delay:
-      hours: 0
-      minutes: 0
-      seconds: 2
-      milliseconds: 0
-  - service: button.press
-    data: {}
-    target:
-      entity_id:
-        - button.solislan_update_charge_discharge_times
-  - if:
+    trigger: state
+    from: "off"
+conditions: []
+actions:
+  - alias: Turn Off Zappi
+    if:
       - condition: device
-        device_id: [your inverter device id]
+        device_id: [your zappi device id]
         domain: select
-        entity_id: [your inverter entity id]
+        entity_id: [your zappi entity id]
         type: selected_option
-        option: Timed Charge/Discharge
+        option: Stopped
     then: []
     else:
-      - device_id: [your inverter device id]
+      - device_id: [your zappi device id]
         domain: select
-        entity_id: [your inverter entity id]
+        entity_id: [your zappi entity id]
         type: select_option
-        option: Timed Charge/Discharge
-mode: single
-```
-
-`Discharge Automation OFF` - It sets `Timed Charge/Discharge` to 15:59 (Start) - 15:59 (Stop) and turns OFF the `Octopus Saving Session` automation.
-
-```
-alias: Discharge Automation OFF
-description: >-
-  Sets the Battery to Not Discharge to the grid.  Both Solax discharge values
-  set to 15:59
-trigger:
-  - platform: state
-    entity_id:
-      - input_boolean.battery_discharge
-    from: "on"
-    to: "off"
-condition: []
-action:
+        option: Stopped
+      - device_id: [your mobile device id]
+        domain: mobile_app
+        type: notify
+        message: "{{states('sensor.myenergi_zappi_[ID]_status')}}"
+        title: Zappi Status OFF - Discharging Started
+  - alias: Turn Off Eddi
+    if:
+      - condition: device
+        device_id: [your eddi device id]
+        domain: select
+        device_id: [your eddi setting id]
+        type: selected_option
+        option: Stopped
+    then: []
+    else:
+      - device_id: [your eddi device id]
+        domain: select
+        device_id: [your eddi setting id]
+        type: select_option
+        option: Stopped
+      - device_id: [your mobile device id]
+        domain: mobile_app
+        type: notify
+        message: "{{states('sensor.myenergi_eddi_[ID]_status')}}"
+        title: Eddi Status OFF - Discharging Started
   - parallel:
-      - service: number.set_value
-        data:
-          value: "15"
+      - data:
+          value: >-
+            {{
+            (states.input_datetime.octopus_saving_session_start.attributes.timestamp
+            | int | timestamp_custom('%H', False)) }}
         target:
           entity_id: number.solislan_timed_discharge_start_hours
-      - service: number.set_value
-        data:
-          value: "59"
+        action: number.set_value
+      - data:
+          value: >-
+            {{
+            (states.input_datetime.octopus_saving_session_start.attributes.timestamp
+            | int | timestamp_custom('%M', False)) }}
         target:
           entity_id: number.solislan_timed_discharge_start_minutes
-      - service: number.set_value
-        data:
-          value: "15"
+        action: number.set_value
+      - data:
+          value: >-
+            {{
+            (states.input_datetime.octopus_saving_session_stop.attributes.timestamp
+            | int | timestamp_custom('%H', False)) }}
         target:
           entity_id: number.solislan_timed_discharge_end_hours
-      - service: number.set_value
-        data:
-          value: "59"
+        action: number.set_value
+      - data:
+          value: >-
+            {{
+            (states.input_datetime.octopus_saving_session_stop.attributes.timestamp
+            | int | timestamp_custom('%M', False)) }}
         target:
           entity_id: number.solislan_timed_discharge_end_minutes
+        action: number.set_value
   - delay:
       hours: 0
       minutes: 0
       seconds: 2
       milliseconds: 0
-  - service: button.press
-    data: {}
+  - data: {}
+    action: button.press
     target:
-      entity_id:
-        - button.solislan_update_charge_discharge_times
+      entity_id: button.solislan_update_charge_discharge_times
   - if:
-      - condition: state
-        entity_id: automation.octopus_saving_session
-        state: "on"
-    then:
-      - service: automation.turn_off
-        data:
-          stop_actions: false
-        target:
-          entity_id: automation.octopus_saving_session
+      - condition: device
+        device_id: [your inverter id]
+        domain: select
+        device_id: [your inverter setting entity id]
+        type: selected_option
+        option: Self-Use
+    then: []
+    else:
+      - device_id: [your inverter id]
+        domain: select
+        device_id: [your inverter setting entity id]
+        type: select_option
+        option: Self-Use
+    alias: Ensure the inverter has right settings
 mode: single
-```
-
-`Battery Discharge Cut Off` - Stops battery discharge when the battery hits 30% or at the time defined in `input_datetime.octopus_saving_session_stop`.
-
-```
-alias: Battery Discharge Cut Off
-description: >-
-  Stops battery discharging if the remaining SoC drops to 30% or at a specific time, whichever comes first, and if the battery discharging is enabled
-trigger:
-  - platform: state
-    entity_id:
-      - sensor.solislan_battery_soc
-    from: "31"
-    to: "30"
-  - platform: template
-    value_template: >-
-      {{ states('sensor.time') ==
-      (states.input_datetime.octopus_saving_session_stop.attributes.timestamp |
-      int | timestamp_custom('%H:%M', False)) }}
-condition:
-  - condition: state
-    entity_id: input_boolean.battery_discharge
-    state: "on"
-action:
-  - service: input_boolean.turn_off
-    data: {}
-    target:
-      entity_id: input_boolean.battery_discharge
-mode: single
-```
-
-### `Dashboard`:
-
-```
-title: Octopus Saving Session Time
-type: entities
-show_header_toggle: false
-entities:
-  - entity: automation.octopus_saving_session
-  - entity: sensor.time
-    name: Current Time
-  - entity: input_datetime.octopus_saving_session_start
-  - entity: input_datetime.octopus_saving_session_stop
-  - entity: automation.battery_charge_automation
-  - entity: input_datetime.battery_charging_start
-  - entity: input_datetime.battery_charging_stop
 ```
 ![image](https://github.com/alienatedsec/solis-ha-modbus-cloud/assets/73167064/1ac70d59-c34c-4fd3-a7d6-cf8d02c01213)
 
