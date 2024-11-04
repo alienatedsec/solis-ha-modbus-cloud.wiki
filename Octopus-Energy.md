@@ -366,6 +366,89 @@ actions:
     title: Inverter Discharging Stopped
 mode: single
 ```
+### `MyEnergi Boost Automations`:
+
+`Eddi Boost Automation`- Useful for free sessions with the battery charge
+```
+alias: Eddi Boost Automation
+description: ""
+triggers:
+  - entity_id:
+      - input_boolean.battery_charge
+    from: "off"
+    to: "on"
+    trigger: state
+conditions: []
+actions:
+  - if:
+      - condition: device
+        device_id: [your eddi device id]
+        domain: select
+        entity_id: [your eddi entity id]
+        type: selected_option
+        option: Normal
+    then: []
+    else:
+      - device_id: [your eddi device id]
+        domain: select
+        entity_id: [your eddi entity id]
+        type: select_option
+        option: Normal
+    alias: Eddi to Normal
+  - metadata: {}
+    data:
+      target: Heater 1
+      time: 60
+    target:
+      device_id: [your eddi device id]
+    action: myenergi.myenergi_eddi_boost
+  - device_id: [your mobile device id]
+    domain: mobile_app
+    type: notify
+    message: Eddi Boost - 60 min
+    title: Eddi Boost Automation
+mode: single
+```
+`Zappi Boost Automation` - Useful for free sessions with the battery charge
+```
+alias: Zappi Boost Automation
+description: ""
+triggers:
+  - entity_id:
+      - input_boolean.battery_charge
+    from: "off"
+    to: "on"
+    trigger: state
+conditions: []
+actions:
+  - if:
+      - condition: device
+        device_id: [your zappi device id]
+        domain: select
+        entity_id: [your zappi entity id]
+        type: selected_option
+        option: Eco+
+    then: []
+    else:
+      - device_id: [your zappi device id]
+        domain: select
+        entity_id: [your zappi entity id]
+        type: select_option
+        option: Eco+
+    alias: Change Zappi to ECO+
+  - action: switch.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: switch.octopus_energy_a_73c93e89_intelligent_bump_charge
+    alias: Zappi Bump Charge ON
+  - device_id: [your mobile device id]
+    domain: mobile_app
+    type: notify
+    message: Zappi Charging Started
+    title: Zappi Bump Mode ON
+mode: single
+```
 ### `Dashboard`:
 ```
 title: Octopus Saving Session Time
